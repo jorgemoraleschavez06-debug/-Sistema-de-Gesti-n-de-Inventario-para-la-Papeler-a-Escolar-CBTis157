@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de control de inventario de Papelería CBTis 157">
+    <title>Papelería CBTis 157 | Inventario</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <div class="franja-institucional" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="encabezado">
+        <div class="encabezado-contenido">
+            <a class="logo-contenedor" href="./" aria-label="Inicio Papelería CBTis 157">
+                <img class="logo-papeleria"
+                     src="https://www.cbtis157.net/img/logo2.png"
+                     alt="Logo del CBTis 157"
+                     onerror="this.closest('.logo-contenedor').classList.add('logo-no-disponible')">
+                <span class="logo-fallback" aria-hidden="true">157</span>
+            </a>
+            <div class="titulo-principal">
+                <p class="sobre-titulo">Sistema de control de inventario</p>
+                <h1>Papelería CBTis 157</h1>
+                <p>Administración de productos y existencias escolares</p>
+            </div>
+            <div class="estado-servidor" id="estadoServidor"><span class="punto"></span> Conectando...</div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="intro">
+            <div>
+                <p class="etiqueta-seccion">PANEL DE CONTROL</p>
+                <h2>Inventario general</h2>
+                <p>Consulta, registra y administra los productos de la papelería.</p>
+            </div>
+            <div class="fecha-hoy" id="fechaHoy"></div>
+        </section>
+
+        <section class="alerta" id="mensaje" role="status" aria-live="polite" hidden></section>
+
+        <section class="metricas" aria-label="Resumen del inventario">
+            <article class="tarjeta-metrica">
+                <span class="metrica-icono">▦</span>
+                <div><p>Productos registrados</p><strong id="totalProductos">—</strong></div>
+            </article>
+            <article class="tarjeta-metrica">
+                <span class="metrica-icono">▤</span>
+                <div><p>Unidades en almacén</p><strong id="unidadesTotales">—</strong></div>
+            </article>
+            <article class="tarjeta-metrica">
+                <span class="metrica-icono">＄</span>
+                <div><p>Valor del inventario</p><strong id="valorInventario">—</strong></div>
+            </article>
+            <article class="tarjeta-metrica metrica-alerta" id="tarjetaStockBajo">
+                <span class="metrica-icono">!</span>
+                <div><p>Productos con stock bajo</p><strong id="productosStockBajo">—</strong></div>
+            </article>
+        </section>
+
+        <section class="panel formulario-panel" aria-labelledby="tituloFormulario">
+            <div class="panel-encabezado">
+                <div>
+                    <p class="etiqueta-seccion">GESTIÓN DE PRODUCTOS</p>
+                    <h2 id="tituloFormulario">Registrar producto</h2>
+                </div>
+                <span class="chip" id="modoFormulario">Nuevo registro</span>
+            </div>
+
+            <form id="formProducto" novalidate>
+                <div class="campos-grid">
+                    <label class="campo">
+                        <span>Código único</span>
+                        <input type="text" id="codigo" name="codigo" maxlength="30" placeholder="Ej. PAP-005" required>
+                    </label>
+                    <label class="campo">
+                        <span>Nombre del producto</span>
+                        <input type="text" id="nombre" name="nombre" maxlength="120" placeholder="Nombre del producto" required>
+                    </label>
+                    <label class="campo">
+                        <span>Categoría</span>
+                        <select id="categoria" name="categoria" required>
+                            <option value="">Selecciona una categoría</option>
+                            <option value="Papelería">Papelería</option>
+                            <option value="Escritura">Escritura</option>
+                            <option value="Electrónica">Electrónica</option>
+                            <option value="Servicios">Servicios</option>
+                        </select>
+                    </label>
+                    <label class="campo">
+                        <span>Precio (MXN)</span>
+                        <input type="number" id="precio" name="precio" min="0.01" step="0.01" placeholder="0.00" required>
+                    </label>
+                    <label class="campo">
+                        <span>Cantidad en almacén</span>
+                        <input type="number" id="cantidad" name="cantidad" min="1" step="1" placeholder="Ej. 10" required>
+                    </label>
+                </div>
+                <div class="acciones-formulario">
+                    <button class="boton boton-principal" type="submit" id="btnGuardar">Guardar producto</button>
+                    <button class="boton boton-secundario" type="button" id="btnCancelar" hidden>Cancelar edición</button>
+                    <p class="ayuda-formulario">Todos los campos son obligatorios. El código debe ser único.</p>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel inventario-panel" aria-labelledby="tituloInventario">
+            <div class="panel-encabezado panel-encabezado-inventario">
+                <div>
+                    <p class="etiqueta-seccion">CONSULTA Y ADMINISTRACIÓN</p>
+                    <h2 id="tituloInventario">Productos registrados</h2>
+                </div>
+                <span class="contador" id="contadorResultados">0 resultados</span>
+            </div>
+
+            <div class="filtros">
+                <label class="buscador">
+                    <span class="sr-only">Buscar por nombre o código</span>
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search" id="busqueda" placeholder="Buscar por nombre o código...">
+                </label>
+                <label class="filtro-categoria">
+                    <span class="sr-only">Filtrar por categoría</span>
+                    <select id="filtroCategoria">
+                        <option value="">Todas las categorías</option>
+                        <option value="Papelería">Papelería</option>
+                        <option value="Escritura">Escritura</option>
+                        <option value="Electrónica">Electrónica</option>
+                        <option value="Servicios">Servicios</option>
+                    </select>
+                </label>
+                <button type="button" class="boton boton-contorno" id="btnLimpiarFiltros">Limpiar filtros</button>
+            </div>
+
+            <div class="leyenda-stock"><span class="muestra-stock"></span> Stock bajo: menos de 5 unidades</div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductos">
+                        <tr><td colspan="7" class="estado-tabla">Cargando inventario...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="pie-pagina">
+            <span>CBTis 157 · Papelería escolar</span>
+            <span>Sistema de inventario académico</span>
+        </footer>
+    </main>
+</body>
+</html>
